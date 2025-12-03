@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Reconocimiento Facial Biométrico</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+    <style>
+        :root {
+            --primary-color: #8b5cf6;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-color: #0f172a;
+            --light-color: #f8fafc;
+            --accent-color-1: #ec4899;
+            --accent-color-2: #004c59;
+            --accent-color-3: #f97316;
+        }
+
+
+
+        /* body */
+        body {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #3730a3 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e2e8f0;
+        }
+
+        /* contenedor principal */
+        .main-container {
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        /* titulo de seccion */
+        .section-title {
+            color: var(--light-color);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            position: relative;
+            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        /* linea de titulo */
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-color-1), var(--accent-color-2));
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
+        }
+
+        /* contenedor de video */
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 1.5rem;
+            border: 2px solid rgba(139, 92, 246, 0.4);
+        }
+
+        /* elemento de video */
+        .video-element {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        /* boton de captura */
+        .btn-capture {
+            background: linear-gradient(45deg, var(--accent-color-1), var(--primary-color));
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 0, 68, 0.4);
+        }
+
+        /* hover del boton de captura */
+        .btn-capture:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(63, 0, 32, 0.7);
+            color: white;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color-1));
+        }
+
+        /* boton de verificacion */
+        .btn-verify {
+            background: linear-gradient(45deg, var(--accent-color-2), var(--success-color));
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(6, 182, 212, 0.4);
+        }
+
+        /* hover del boton de verificacion */
+        .btn-verify:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.7);
+            color: white;
+            background: linear-gradient(45deg, var(--success-color), var(--accent-color-2));
+        }
+
+        /* boton de detener */
+        .btn-stop {
+            background: linear-gradient(45deg, var(--accent-color-3), var(--danger-color));
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(249, 115, 22, 0.4);
+        }
+
+        /* hover del boton de detener */
+        .btn-stop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(249, 115, 22, 0.7);
+            color: white;
+            background: linear-gradient(45deg, var(--danger-color), var(--accent-color-3));
+        }
+
+
+        /* imagen de referencia */
+        .reference-image {
+            max-width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            border: 3px solid var(--primary-color);
+        }
+
+
+        /* seccion de resultados */
+        .result-section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+
+        /* tabla de comparacion */
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 10px;
+        }
+
+
+        /* celda de comparacion */
+        .comparison-cell {
+            text-align: center;
+            vertical-align: top;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+
+        /* contenedor de mensaje */
+        .message-container {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        /* message de exito */
+
+
+        .message-success {
+            background: linear-gradient(45deg, #304f45, #99f1b9);
+            color: #000000;
+            box-shadow: 0 5px 15px rgba(0, 82, 30, 0.6);
+        }
+
+        /* message de error */
+        .message-danger {
+            background: linear-gradient(45deg, var(--danger-color), var(--accent-color-3));
+            color: white;
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.5);
+        }
+
+        /* message de advertencia */
+        .message-warning {
+            background: linear-gradient(45deg, var(--warning-color), #f97316);
+            color: white;
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.5);
+        }
+
+        /* message de advertencia */
+        .face-overlay {
+            position: absolute;
+            border: 3px solid var(--success-color);
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.1);
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+
+        /* overlay de no match */
+        .face-overlay.no-match {
+            border-color: var(--danger-color);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* indicador de estado */
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        /* indicador de estado activo */
+        .status-active {
+            background: var(--success-color);
+            box-shadow: 0 0 10px var(--success-color);
+        }
+
+        /* indicador de estado inactivo */
+        .status-inactive {
+            background: var(--danger-color);
+            box-shadow: 0 0 10px var(--danger-color);
+        }
+
+        /* animacion de pulsado */
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(1.1);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* spinner de carga */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+
+        /* spinner de carga */
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.3em;
+        }
+
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            color: #f1f5f9;
+        }
+
+        /* texto deshabilitado */
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* media queries */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+
+            .video-element {
+                height: 250px;
+            }
+
+            .btn-capture,
+            .btn-verify,
+            .btn-stop {
+                padding: 10px 20px;
+                font-size: 1rem;
+            }
+
+            .message-container {
+                font-size: 1.2rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+    <base target="_blank">
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="main-container p-4">
+            <h1 class="text-center mb-4">
+                <!-- <i class="fas fa-fingerprint me-2"></i> -->
+                Sistema de Reconocimiento Facial Biométrico
+            </h1>
+
+            <div class="row">
+                <!-- Columna Izquierda: Registro -->
+                <div class="col-lg-6 mb-4">
+                    <h2 class="section-title">
+                        <!-- <i class="fas fa-user-plus me-2"></i> -->
+                        Registro de Usuario Autorizado
+                    </h2>
+
+                    <div class="video-container">
+                        <video id="registerVideo" class="video-element" autoplay muted playsinline></video>
+                        <div id="registerOverlay" class="face-overlay" style="display: none;"></div>
+                    </div>
+
+                    <div class="text-center mb-3">
+                        <button id="captureBtn" class="btn btn-capture">
+                            <i class="fas fa-camera me-2"></i>
+                            Tomar Foto de Referencia
+                        </button>
+                        <button id="stopRegisterCameraBtn" class="btn btn-stop ms-2" style="display: none;">
+                            <i class="fas fa-video-slash me-2"></i>
+                            Apagar Cámara
+                        </button>
+                        <button id="startRegisterCameraBtn" class="btn btn-verify ms-2" style="display: none;">
+                            <i class="fas fa-video me-2"></i>
+                            Encender Cámara
+                        </button>
+                    </div>
+
+                    <div id="referenceImageContainer" class="text-center" style="display: none;">
+                        <h5 class="mb-2">Última Foto de Referencia:</h5>
+                        <img id="referenceImage" class="reference-image" alt="Foto de referencia">
+                        <p class="mt-2 text-muted">Guardada como: <span id="referenceFilename"></span></p>
+                    </div>
+
+                    <div class="loading-spinner" id="registerLoading">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Procesando...</span>
+                        </div>
+                        <p class="mt-2">Procesando imagen...</p>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Verificación -->
+                <div class="col-lg-6 mb-4">
+                    <h2 class="section-title">
+                        <!-- <i class="fas fa-user-check me-2"></i> -->
+                        Verificación en Vivo
+                    </h2>
+
+                    <div class="video-container">
+                        <video id="verifyVideo" class="video-element" autoplay muted playsinline></video>
+                        <div id="verifyOverlay" class="face-overlay" style="display: none;"></div>
+                    </div>
+
+                    <div class="text-center mb-3">
+                        <button id="startVerifyCameraBtn" class="btn btn-verify me-2">
+                            <i class="fas fa-video me-2"></i>
+                            Encender Cámara
+                        </button>
+                        <button id="startVerifyBtn" class="btn btn-verify me-2" style="display: none;">
+                            <span class="status-indicator status-inactive"></span>
+                            <i class="fas fa-play me-2"></i>
+                            Iniciar Verificación
+                        </button>
+                        <button id="stopVerifyBtn" class="btn btn-stop" style="display: none;">
+                            <i class="fas fa-stop me-2"></i>
+                            Detener
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <span id="verifyStatus">Verificación desactivada</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Resultados -->
+            <div id="resultSection" class="result-section" style="display: none;">
+                <h3 class="text-center mb-4">
+                    <!-- <i class="fas fa-chart-bar me-2"></i> -->
+                    Resultado de Comparación
+                </h3>
+
+                <div id="resultMessage" class="message-container">
+                    Esperando resultado...
+                </div>
+
+                <table class="comparison-table">
+                    <tr>
+                        <td class="comparison-cell">
+                            <h5 class="mb-3">Foto de Referencia</h5>
+                            <img id="resultReferenceImage" class="img-fluid rounded" style="max-height: 200px;"
+                                alt="Referencia">
+                        </td>
+                        <td class="comparison-cell">
+                            <h5 class="mb-3">Último Frame Capturado</h5>
+                            <img id="resultCapturedImage" class="img-fluid rounded" style="max-height: 200px;"
+                                alt="Capturado">
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript de la aplicación -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+</html>
